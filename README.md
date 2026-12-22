@@ -5,7 +5,7 @@
 ## 安装
 
 ```bash
-magpie plugin add github:OWNER/magpie-plugin-yuanjing
+magpie plugin add github:hzaulisp/magpie-plugin-yuanjing
 magpie plugin login yuanjing     # 提示时直接回车（或输 auto）：自动读取本机 UniWork 密钥
 magpie provider test yuanjing    # ✓ chat · deepseek-v4.1-flash
 magpie claude yuanjing/deepseek-v4.1-flash   # 例：Claude Code 用它
@@ -20,6 +20,11 @@ magpie claude yuanjing/deepseek-v4.1-flash   # 例：Claude Code 用它
 - **登录自动解密**（Windows + 已装 UniWork 1.1.4+）：登录时输入 `auto`（或留空回车），插件自动定位本机 `%LOCALAPPDATA%\uniwork\*\home\.env`（多实例取 `gateway_state: running` 的那个），解出 `DESKTOP_MT_MAAS_API_KEY` 明文，真实探活通过后存入 magpie。没装 UniWork 的机器直接粘贴自己的 `sk-…` key。
 - **轮换自愈**：UniWork 重新配置会导致 key 轮换、旧 key 被吊销（401/403）。插件的 `fetch` 会自动重读 `.env` 拿新 key 重试当次请求，并通过 `client.auth.set` 写回 magpie 凭据存储——Agent 侧无感，不用重新登录。
 - 原理：UniWork 1.1.4 起 `.env` 里 `DESKTOP_MT_MAAS_API_KEY` 以 `enc:v1:` 密文存放，格式 `enc:v1:<base64(12B nonce | AES-256-GCM 密文+16B tag)>`，密钥是固定值 `sha256("UniWork/config.json/api-key/v1")`（与 UniWork 官方 `hermes_cli/uniwork_capability_migration.py` 的 `_decrypt_uniwork_key` 同一算法）。
+
+## 稳定性加固（v0.2.1）
+
+- **绕开系统代理**：元景是国内服务。插件加载时把 `maas-api.ai-yuanjing.com` 写进进程 `NO_PROXY`——本机有系统代理（Clash 等 `HTTPS_PROXY`）时直连，不走代理中转。
+- **瞬断自动重试**：上游偶发在生成开始前掐断请求，返回 `400 … Request is disconnected from the client side (type 3). Abort request`（实测 47s / 102s 长流式经代理与直连均正常，属上游偶发）。此时 Agent 尚未收到任何内容，插件等 700ms 自动重试一次。
 
 ## 供应商信息
 

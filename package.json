@@ -1,12 +1,17 @@
 {
   "name": "magpie-plugin-yuanjing",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Magpie/OpenCode provider plugin: China Unicom Yuanjing MaaS (ai-yuanjing.com), OpenAI-compatible TokenPlan endpoint",
   "type": "module",
   "main": "./index.mjs",
   "files": ["index.mjs", "README.md", "LICENSE"],
   "keywords": ["opencode", "opencode-plugin", "magpie", "magpie-plugin", "yuanjing", "unicom", "maas"],
   "license": "MIT",
+  "author": "hzaulisp",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hzaulisp/magpie-plugin-yuanjing.git"
+  },
   "magpie": {
     "name": "联通元景 MaaS",
     "maxConcurrency": 4,

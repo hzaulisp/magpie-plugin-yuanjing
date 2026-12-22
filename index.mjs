@@ -15,6 +15,17 @@ const BASE = "https://maas-api.ai-yuanjing.com/openapi/compatible-mode/token-pla
 const ENC_PREFIX = "enc:v1:"
 const ENV_VAR = "DESKTOP_MT_MAAS_API_KEY"
 const PROBE_MODEL = "deepseek-v4.1-flash"
+const ABORT_400_SIG = "Request is disconnected from the client side"
+const API_HOST = "maas-api.ai-yuanjing.com"
+
+// 元景是国内服务：宿主进程带系统代理（HTTPS_PROXY，如 Clash 127.0.0.1:7890）时把上游域名写进 NO_PROXY，直连。
+// Bun 的 fetch 每次请求时读 NO_PROXY（1.5.0 实测：死代理+NO_PROXY=200）。
+if (process.env.HTTPS_PROXY || process.env.https_proxy || process.env.HTTP_PROXY || process.env.http_proxy) {
+  for (const k of ["NO_PROXY", "no_proxy"]) {
+    const cur = (process.env[k] || "").split(",").map((s) => s.trim()).filter(Boolean)
+    if (!cur.includes(API_HOST)) process.env[k] = [...cur, API_HOST].join(",")
+  }
+}
 
 const MODELS = {
   "deepseek-v4.1-flash": {
@@ -101,25 +112,42 @@ async function localKey() {
 
 // 登录前真实校验一次
 async function probe(key) {
-  try {
-    const r = await fetch(BASE + "/chat/completions", {
-      method: "POST",
-      headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: PROBE_MODEL,
-        messages: [{ role: "user", content: "reply with exactly: OK" }],
-        max_tokens: 500,
-      }),
-    })
-    if (r.status === 200) return { ok: true }
-    const t = await r.text()
-    if (r.status === 403) {
-      const rotated = t.includes('"code":16') || t.includes('"code": 16')
-      return { ok: false, error: rotated ? "key 不受认可或已被 UniWork 轮换吊销（403 code 16）" : "key 无效（403）：" + t.slice(0, 120) }
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const r = await fetch(BASE + "/chat/completions", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          model: PROBE_MODEL,
+          messages: [{ role: "user", content: "reply with exactly: OK" }],
+          max_tokens: 500,
+        }),
+      })
+      if (r.status === 200) return { ok: true }
+      const t = await r.text()
+      if (r.status === 400 && attempt === 0 && (t.includes(ABORT_400_SIG) || t.includes("Abort request"))) {
+        await new Promise((s) => setTimeout(s, 700)) // 上游瞬断（尚未输出内容）→ 重试一次
+        continue
+      }
+      if (r.status === 403) {
+        const rotated = t.includes('"code":16') || t.includes('"code": 16')
+        return { ok: false, error: rotated ? "key 不受认可或已被 UniWork 轮换吊销（403 code 16）" : "key 无效（403）：" + t.slice(0, 120) }
+      }
+      return { ok: false, error: `验证失败 HTTP ${r.status}：${t.slice(0, 120)}` }
+    } catch (e) {
+      return { ok: false, error: "网络错误：" + e.message }
     }
-    return { ok: false, error: `验证失败 HTTP ${r.status}：${t.slice(0, 120)}` }
-  } catch (e) {
-    return { ok: false, error: "网络错误：" + e.message }
+  }
+}
+
+// 上游偶发 abort 的 400 签名（clone 后读，不消费原响应体；非 400 不 clone，零开销）
+async function looksLikeAbort400(res) {
+  try {
+    if (res.status !== 400) return false
+    const t = await res.clone().text()
+    return t.includes(ABORT_400_SIG) || t.includes("Abort request")
+  } catch {
+    return false
   }
 }
 
@@ -194,6 +222,11 @@ export const YuanjingMaaSPlugin = async ({ client } = {}) => ({
               } catch {}
               res = await call(key, input, init)
             }
+          }
+          // 上游偶发瞬断（POST 直接回 400，Agent 侧尚未收到任何流式内容）→ 等 700ms 重试一次
+          if (bodyRetryable(init) && (await looksLikeAbort400(res))) {
+            await new Promise((r) => setTimeout(r, 700))
+            res = await call(key, input, init)
           }
           return res
         },
