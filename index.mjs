@@ -41,6 +41,13 @@ const MODELS = {
     reasoning: true,
     tool_call: true,
   },
+  "hy4.1-flash": {
+    name: "Hy4.1-Flash",
+    limit: { context: 512000, output: 32768 },
+    reasoning: true,
+    tool_call: true,
+    modalities: { input: ["text", "image"] },
+  },
   "glm-5.2": {
     name: "GLM 5.2",
     limit: { context: 240000, output: 32768 },
@@ -52,12 +59,14 @@ const MODELS = {
     limit: { context: 512000, output: 32768 },
     reasoning: true,
     tool_call: true,
+    modalities: { input: ["text", "image"] },
   },
   "yuanjing-smart-router-reliable": {
     name: "元景智能路由 · 至强",
     limit: { context: 512000, output: 32768 },
     reasoning: true,
     tool_call: true,
+    modalities: { input: ["text", "image"] },
   },
 }
 

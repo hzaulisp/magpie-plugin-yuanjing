@@ -1,6 +1,6 @@
 {
   "name": "magpie-plugin-yuanjing",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Magpie/OpenCode provider plugin: China Unicom Yuanjing MaaS (ai-yuanjing.com), OpenAI-compatible TokenPlan endpoint",
   "type": "module",
   "main": "./index.mjs",
@@ -17,7 +17,7 @@
     "maxConcurrency": 4,
     "summary": {
       "en": "Yuanjing MaaS (ai-yuanjing.com) OpenAI-compatible TokenPlan provider",
-      "zh": "联通元景 MaaS（ai-yuanjing.com）OpenAI 兼容 TokenPlan 接入，5 个模型"
+      "zh": "联通元景 MaaS（ai-yuanjing.com）OpenAI 兼容 TokenPlan 接入，6 个模型"
     }
   }
 }

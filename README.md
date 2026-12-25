@@ -36,9 +36,10 @@ magpie claude yuanjing/deepseek-v4.1-flash   # 例：Claude Code 用它
 |---|---|---|---|
 | DeepSeek V4.1 Flash（默认） | `yuanjing/deepseek-v4.1-flash` | 512,000 | ✅ |
 | DeepSeek V4 Flash | `yuanjing/deepseek-v4-flash` | 512,000 | — |
+| Hy4.1-Flash | `yuanjing/hy4.1-flash` | 512,000 | ✅ |
 | GLM 5.2 | `yuanjing/glm-5.2` | 240,000 | — |
-| 元景智能路由 · 均衡 | `yuanjing/yuanjing-smart-router-balanced` | 512,000 | — |
-| 元景智能路由 · 至强 | `yuanjing/yuanjing-smart-router-reliable` | 512,000 | — |
+| 元景智能路由 · 均衡 | `yuanjing/yuanjing-smart-router-balanced` | 512,000 | ✅ |
+| 元景智能路由 · 至强 | `yuanjing/yuanjing-smart-router-reliable` | 512,000 | ✅ |
 
 ## API Key 从哪来
 
@@ -50,6 +51,9 @@ magpie claude yuanjing/deepseek-v4.1-flash   # 例：Claude Code 用它
 ## 已实测（2026-12-21，真实 key + 真实 magpie 0.1.6995）
 
 - ✅ 5 个模型逐一 `chat/completions` 返回 200 / content=`OK`
+- ✅ 2026-12-24 新增 `hy4.1-flash`：文本 200/OK，读 4×4 纯红图正确答 `Red`
+- ✅ 2026-12-24 `元景智能路由·均衡 / 至强` 已支持读图（同一张图均答 `Red`），插件已补视觉声明
+- ✅ 两条 base 路径当前均可用：`token-plan`（插件所用）与配置文件里出现的 `unicom-token-plan`
 - ✅ 工具调用：返回真实 `tool_calls`（function name + arguments）
 - ✅ 视觉：`deepseek-v4.1-flash` 读图返回 200
 - ✅ 流式：SSE 分块正常
